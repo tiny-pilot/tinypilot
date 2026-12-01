@@ -248,11 +248,12 @@ jobs:
           name: Install lintian
           command: |
             set -eux
-            # Install from the image's default Debian mirrors. A pinned
-            # snapshot.debian.org source fails intermittently in CircleCI
-            # with HTTPS certificate verification errors.
+            # Pin from the image's default Debian mirrors (not
+            # snapshot.debian.org — that HTTPS source fails certificate
+            # verification intermittently in CircleCI). Bump this when
+            # Trixie ships a newer lintian and CI needs the update.
             apt-get update
-            apt-get install --yes lintian
+            apt-get install --yes lintian=2.122.0+deb13u1
       - run:
           name: Print lintian version
           command: lintian --version
