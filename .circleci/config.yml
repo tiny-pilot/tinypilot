@@ -248,11 +248,11 @@ jobs:
           name: Install lintian
           command: |
             set -eux
-            # Add a snapshot source so that the lintian version can be pinned.
-            echo 'deb https://snapshot.debian.org/archive/debian/20250329T031528Z/ trixie main' \
-              > /etc/apt/sources.list.d/snapshot.list
+            # Install from the image's default Debian mirrors. A pinned
+            # snapshot.debian.org source fails intermittently in CircleCI
+            # with HTTPS certificate verification errors.
             apt-get update
-            apt-get install --yes lintian=2.122.0
+            apt-get install --yes lintian
       - run:
           name: Print lintian version
           command: lintian --version
