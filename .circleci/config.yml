@@ -79,12 +79,12 @@ jobs:
           name: Install ShellCheck
           command: |
             set -eux
-            readonly SHELLCHECK_VERSION='v0.9.0'
-            wget --quiet --output-document - \
-              "https://github.com/koalaman/shellcheck/releases/download/${SHELLCHECK_VERSION}/shellcheck-${SHELLCHECK_VERSION}.linux.x86_64.tar.xz" |
-              tar --extract --xz --verbose
-            cd "./shellcheck-${SHELLCHECK_VERSION}"
-            sudo cp shellcheck /usr/bin
+            # Pin from Ubuntu's mirrors on the machine image. Downloading
+            # the GitHub release tarball intermittently fails in CircleCI
+            # (wget returns a non-archive body, tar/xz abort). Noble ships
+            # upstream 0.9.0 as 0.9.0-1. Bump when the image/distro moves.
+            sudo apt-get update
+            sudo apt-get install --yes shellcheck=0.9.0-1
             shellcheck --version
       - run:
           name: Run tests and static analysis on bash scripts
