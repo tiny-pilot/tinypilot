@@ -393,10 +393,21 @@
          * @param {MediaStreamTrack} mediaStreamTrack - https://developer.mozilla.org/en-US/docs/Web/API/MediaStreamTrack
          */
         async addWebrtcStreamTrack(mediaStreamTrack) {
-          const video = this._elements.video;
+          let video = this._elements.video;
           if (!video.srcObject) {
             // Lazy-initialize the media stream. (See comment in
             // `connectedCallback`.)
+            // On iOS WebKit, the original <video> element sometimes fails
+            // to paint even though frames decode correctly. A fresh
+            // element paints. Only swap here (when srcObject is null),
+            // not in enableWebrtc: Janus may add tracks in separate
+            // calls, and replacing the element mid-session would
+            // interrupt playback and input handling.
+            const freshVideo = video.cloneNode(false);
+            video.replaceWith(freshVideo);
+            this._elements.video = freshVideo;
+            this._addScreenEventListeners(freshVideo);
+            video = freshVideo;
             video.srcObject = new MediaStream();
           }
           const stream = video.srcObject;
