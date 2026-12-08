@@ -187,6 +187,18 @@ export async function getUsers() {
     });
 }
 
+export async function dismissPasswordNudge() {
+  return fetch("/api/password-nudge", {
+    method: "POST",
+    mode: "same-origin",
+    cache: "no-cache",
+    redirect: "error",
+    headers: {
+      "X-CSRFToken": getCsrfToken(),
+    },
+  }).then(processJsonResponse);
+}
+
 export async function deleteAllUsers() {
   return fetch("/api/users", {
     method: "DELETE",

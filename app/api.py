@@ -12,6 +12,7 @@ import hostname
 import json_response
 import local_system
 import network
+import password_nudge
 import request_parsers.create_user
 import request_parsers.credentials
 import request_parsers.delete_user
@@ -398,6 +399,21 @@ def users_delete():
     """
     auth.delete_all_accounts()
     session.logout()
+    return json_response.success()
+
+
+@api_blueprint.route('/password-nudge', methods=['POST'])
+@required_auth(auth.Role.ADMIN)
+def password_nudge_post():
+    """Records that the setup-password banner was dismissed.
+
+    Returns:
+        Empty response on success, error object otherwise.
+    """
+    try:
+        password_nudge.dismiss()
+    except OSError as e:
+        return json_response.error(e), 500
     return json_response.success()
 
 
