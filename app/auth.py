@@ -19,6 +19,7 @@ import db.settings
 import db.store
 import db.users
 import password as password_check
+import password_nudge
 import utc
 import video_service
 
@@ -182,6 +183,7 @@ def delete_account(username):
 def delete_all_accounts():
     """Deletes all accounts from the system."""
     db.users.Users().delete_all()
+    password_nudge.clear()
     logger.info('Deleted all users')
     video_service.restart()
 

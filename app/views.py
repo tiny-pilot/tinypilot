@@ -6,6 +6,7 @@ import flask
 import auth
 import db.settings
 import hostname
+import password_nudge
 import session
 import update.settings
 from find_files import find as find_files
@@ -43,6 +44,10 @@ def index_get():
     except update.settings.LoadSettingsError:
         return flask.abort(500)
 
+    # Debug-only hook used by the password-nudge e2e. Production ignores it.
+    if flask.current_app.debug and 'resetPasswordNudge' in flask.request.args:
+        password_nudge.clear()
+
     return flask.render_template(
         'index.html',
         is_debug=flask.current_app.debug,
@@ -55,6 +60,7 @@ def index_get():
         is_admin=session.is_auth_valid(satisfies_role=auth.Role.ADMIN),
         current_username=session.get_username(),
         authentication_required=auth.is_authentication_required(),
+        setup_password_nudge_dismissed=password_nudge.is_dismissed(),
     )
 
 

@@ -3,7 +3,7 @@ import { KeyboardState } from "./keyboardstate.js";
 import { sendKeystroke } from "./keystrokes.js";
 import * as settings from "./settings.js";
 import { OverlayTracker } from "./overlays.js";
-import { getUsers, logout } from "./controllers.js";
+import { dismissPasswordNudge, getUsers, logout } from "./controllers.js";
 
 // Suppress ESLint warnings about undefined variables.
 // `io` is defined by the Socket.IO library, which is globally available on the
@@ -286,26 +286,20 @@ function getMenuBarHeight() {
   return menuBar ? menuBar.getBoundingClientRect().height : 45;
 }
 
-function setRemoteScreenTopOffset(menuBarHeight, bannerHeight = 0) {
-  const remoteScreen = document.getElementById("remote-screen");
-  // The remote-screen component treats --menu-bar-height as total top chrome offset.
-  remoteScreen.style.setProperty(
-    "--menu-bar-height",
-    `${menuBarHeight + bannerHeight}px`,
-  );
-}
-
 function hideSetupPasswordNudgeBanner() {
   const banner = document.getElementById("setup-password-nudge-banner");
   if (!banner) {
     return;
   }
   banner.hidden = true;
-  setRemoteScreenTopOffset(getMenuBarHeight());
 }
 
-function dismissSetupPasswordNudge() {
-  settings.markSetupPasswordNudgeSeen();
+async function dismissSetupPasswordNudge() {
+  try {
+    await dismissPasswordNudge();
+  } catch {
+    return;
+  }
   hideSetupPasswordNudgeBanner();
 }
 
@@ -314,11 +308,8 @@ function showSetupPasswordNudgeBanner() {
   if (!banner) {
     return;
   }
-  const menuBarHeight = getMenuBarHeight();
-  banner.style.top = `${menuBarHeight}px`;
+  banner.style.top = `${getMenuBarHeight()}px`;
   banner.hidden = false;
-  const bannerHeight = banner.getBoundingClientRect().height;
-  setRemoteScreenTopOffset(menuBarHeight, bannerHeight);
 }
 
 function scheduleSetupPasswordNudge() {
@@ -326,14 +317,10 @@ function scheduleSetupPasswordNudge() {
   const pageUrl = new URL(window.location);
   const isDebugMode = appElement.dataset.debug === "true";
 
-  if (isDebugMode && pageUrl.searchParams.has("resetPasswordNudge")) {
-    settings.clearSetupPasswordNudgeSeen();
-  }
-
   if (appElement.dataset.authenticationRequired !== "false") {
     return;
   }
-  if (settings.hasSeenSetupPasswordNudge()) {
+  if (appElement.dataset.setupPasswordNudgeDismissed === "true") {
     return;
   }
   if (pageUrl.searchParams.get("viewMode") === "standalone") {
@@ -345,10 +332,6 @@ function scheduleSetupPasswordNudge() {
     : SETUP_PASSWORD_NUDGE_DELAY_MS;
 
   setTimeout(async () => {
-    if (settings.hasSeenSetupPasswordNudge()) {
-      return;
-    }
-
     try {
       const { users } = await getUsers();
       if (users.length > 0) {
@@ -366,15 +349,15 @@ scheduleSetupPasswordNudge();
 
 document
   .getElementById("setup-password-nudge-dismiss")
-  .addEventListener("click", () => {
-    dismissSetupPasswordNudge();
+  .addEventListener("click", async () => {
+    await dismissSetupPasswordNudge();
   });
 
 document
   .getElementById("setup-password-nudge-link")
-  .addEventListener("click", (evt) => {
+  .addEventListener("click", async (evt) => {
     evt.preventDefault();
-    dismissSetupPasswordNudge();
+    await dismissSetupPasswordNudge();
     menuBar.dispatchEvent(
       new CustomEvent("manage-users-dialog-requested", {
         bubbles: true,

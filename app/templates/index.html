@@ -21,7 +21,7 @@
         text-align: center;
         padding: 0.35rem 2.4rem 0.35rem 1rem;
         font-size: 1rem;
-        z-index: 0;
+        z-index: var(--z-index-bar);
         box-sizing: border-box;
       }
 
@@ -80,6 +80,7 @@
       id="app"
       tabindex="0"
       data-authentication-required="{{ 'true' if authentication_required else 'false' }}"
+      data-setup-password-nudge-dismissed="{{ 'true' if setup_password_nudge_dismissed else 'false' }}"
       {%
       if
       is_debug
@@ -88,9 +89,8 @@
       endif
       %}
     >
-      <div class="header-bar">
-        <menu-bar id="menu-bar"></menu-bar>
-      </div>
+      <!-- The banner shares the menu bar's z-index. It comes first so the
+           menu paints over it. It still paints over the video. -->
       <div id="setup-password-nudge-banner" hidden>
         Consider turning on user authentication to restrict access to your
         TinyPilot's web interface.
@@ -108,6 +108,9 @@
             />
           </svg>
         </button>
+      </div>
+      <div class="header-bar">
+        <menu-bar id="menu-bar"></menu-bar>
       </div>
       <remote-screen
         id="remote-screen"

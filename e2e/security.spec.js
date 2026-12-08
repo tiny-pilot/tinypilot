@@ -137,7 +137,14 @@ test.describe("password setup nudge", () => {
       "Consider turning on user authentication to restrict access to your TinyPilot's web interface.",
     );
 
+    const dismissed = page.waitForResponse(
+      (response) =>
+        response.url().includes("/api/password-nudge") &&
+        response.request().method() === "POST" &&
+        response.ok(),
+    );
     await banner.getByRole("button", { name: "Dismiss notification" }).click();
+    await dismissed;
     await expect(banner).toBeHidden();
 
     await page.goto("/");
