@@ -11,7 +11,8 @@ class PasswordNudgeTest(unittest.TestCase):
     def test_dismiss_and_clear(self):
         with tempfile.TemporaryDirectory() as directory:
             path = pathlib.Path(directory) / 'password-nudge-dismissed'
-            with mock.patch.object(password_nudge, 'marker_path',
+            with mock.patch.object(password_nudge,
+                                   'marker_path',
                                    return_value=path):
                 self.assertFalse(password_nudge.is_dismissed())
                 password_nudge.dismiss()
